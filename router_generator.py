@@ -139,6 +139,16 @@ def main():
             print('Nueva ruta:')
             routing_dijkstra(G, source, target)
             routing_bellman_ford(G, source, target)
+        else:
+            print('No existe el enlace')
 
-
+    if down_router_option == "S":
+        router = input("Router a dar de baja: ")
+        if router in G:
+            G.remove_node(router)
+            print(f'Router {router} dado de baja')
+            routing_dijkstra(G, source, target)
+            routing_bellman_ford(G, source, target)
+        else:
+            print('No existe el router')
 main()
