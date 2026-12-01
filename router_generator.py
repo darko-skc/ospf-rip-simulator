@@ -85,6 +85,18 @@ def data_security(action, data):
         else:
             return False, 'Firma inválida, mensaje alterado'
 
+def router_security(action, router_a, router_b, cost, signature=""):
+    route_payload = f"{router_a}-{router_b}-{cost}".encode()
+    real_signature = hmac.new(ROUTER_HMAC, route_payload, hashlib.sha256).hexdigest()
+
+    if action == "sing":
+        return real_signature
+    elif action == "validate":
+        if real_signature == signature:
+            return True, "Firma válida. Ruta actualizada."
+        else:
+            return False, "Firma inválida. Ruta rechazada."
+    
 def main():
     
     topology_select = int(input("Ingrese la topologia a analizar:(6 o 12):"))
@@ -151,4 +163,30 @@ def main():
             routing_bellman_ford(G, source, target)
         else:
             print('No existe el router')
+    
+    if fake_lsa_option == "S":
+        print("Inyectar ruta falsa: ")
+        router_a = input("Router A: ").strip().upper()
+        router_b = input("Router B: ").strip().upper()
+        fake_cost = int(input("Costo: "))
+        
+        msg = router_security("validate", router_a, router_b, fake_cost, "firma_falsa")
+        print(msg)
+
+    elif fake_lsa_option == "N":
+        print("Inyectar ruta legitima")
+        router_a = input("Router A: ").strip().upper()
+        router_b = input("Router B: ").strip().upper()
+        new_cost = int(input("Nuevo costo: "))
+
+        signature = router_security("sing", router_a, router_b, new_cost)
+        is_ok, msg = router_security("validate", router_a, router_b, new_cost, signature)
+        print(msg)
+
+        if is_ok:
+            G.add_edge(router_a, router_b, weight=new_cost)
+
+    routing_dijkstra(G, source, target)
+    routing_bellman_ford(G, source, target)
+
 main()
