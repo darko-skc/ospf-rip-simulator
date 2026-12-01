@@ -3,11 +3,8 @@ import networkx as nx
 from cryptography.fernet import Fernet
 
 # Variables
-
 CIPHER_KEY = Fernet.generate_key()
-print(CIPHER_KEY)
 FERNET_DATA = Fernet(CIPHER_KEY)
-print(FERNET_DATA)
 DATA_HMAC = b'Clave_para_mensajes_2026'
 ROUTER_HMAC = b'Clave_para_router_2026'
 
@@ -44,9 +41,7 @@ def create_graph(topology):
 
 
 # Algoritmo Dijkstra
-def routing_dijkstra(topology, source, target):
-  
-    G = create_graph(topology)
+def routing_dijkstra(G, source, target):
 
     best_route = nx.dijkstra_path(G, source=source, target=target)
     print(best_route)
@@ -54,9 +49,7 @@ def routing_dijkstra(topology, source, target):
     print(total_cost)
 
 # Algoritmo Bellman-Ford
-def routing_bellman_ford(topology, source, target):
-
-    G = create_graph(topology)
+def routing_bellman_ford(G, source, target):
 
     best_route = nx.bellman_ford_path(G, source=source, target=target, weight=None)
     print(best_route)
@@ -96,22 +89,26 @@ def main():
     
     topology_select = int(input("Ingrese la topologia a analizar:(6 o 12):"))
     message = input("Ingrese el mensaje a ser enviado: ")
-    encrypted_option = input("Desea aterar la data(S/N): ")
+    encrypted_option = input("Desea alterar la data(S/N): ").strip().upper()
+    saturate_option = input("Desea saturar un enlace (S/N): ").strip().upper()
+    down_router_option = input("Desea dar de baja un router (S/N): ").strip().upper()
+    fake_lsa_option = input("Desea enviar una LSA falsa (S/N): ").strip().upper()
 
     if topology_select == 6:
         source = "R0"
         target = "R5"
-        routing_dijkstra(topology_6, source, target)
-        routing_bellman_ford(topology_6, source, target)
+        base_topology = topology_6
     elif topology_select == 12:
         source = "R0"
         target = "R11"
-        routing_dijkstra(topology_12, source, target)
-        routing_bellman_ford(topology_12, source, target)
+        base_topology = topology_12
     else:
         print("Ingresa una topologia correcta")
 
-    
+    G = create_graph(base_topology)
+    routing_dijkstra(G, source, target)
+    routing_bellman_ford(G, source, target)
+
     content = data_security("encrypt",message)
     print("Data cifrada: ", content['encrypted_data'])
     print("Firma HMAC: ", content['hash_signature'])
@@ -130,5 +127,18 @@ def main():
 
     else:
         print("Ingresa la opcion correcta")
+
+    if saturate_option == "S":
+        node_a = input("NODO A a saturar: (ej. R2): ")
+        node_b = input("NODO B a suturar: (ej. R3): ")
+        print(G.has_edge(node_a,node_b))
+        if G.has_edge(node_a,node_b):
+            new_cost = int(input(f'Costo actual {G[node_a][node_b]['weight']}. Nuevo costo: '))
+            G[node_a][node_b]['weight'] = new_cost
+            print(f'Enlace saturado ahora con costo: 50')
+            print('Nueva ruta:')
+            routing_dijkstra(G, source, target)
+            routing_bellman_ford(G, source, target)
+
 
 main()
