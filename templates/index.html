@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Simulador de Red</title>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+  <h2>OSPF vs RIP</h2>
+  
+  <form id="form-topology">
+  	<label for="source">Source: </label>
+  	<input type="text" id="source" name="source" placeholder="R0" required>
+
+  	<label for="target">Target: </label>
+  	<input type="text" id="target" name="target" placeholder="R5" required>
+
+	<label for="size">Tipo de topología:</label>
+	<select id="size" name="size">
+    		<option value="6">Topología 6</option>
+    		<option value="12">Topología 12</option>
+  	</select>
+
+	<input type="submit" value="Enviar topología">
+  </form>
+
+  <!-- Cuadro de grafo -->
+  <div id="graph" style="width: 900px; height: 500px; border: 1px solid black;"></div>
+
+  <!-- Resultados de mejor ruta -->
+  <p id="ospf-info"></p>
+  <p id="rip-info"></p>
+  
+  <script>
+
+    function draw(data){
+      // Nodos y enlaces a Vis.js
+      const container = document.getElementById("graph");
+      const visData = {
+        nodes: new vis.DataSet(data.nodes),
+        edges: new vis.DataSet(data.edges)
+      };
+      new vis.Network(container, visData, { physics: false });
+      // Mostrar mejores rutas
+      document.getElementById("ospf-info").textContent =
+        "OSPF: " + data.ospf.route.join(" -> ") + " | Costo: " + data.ospf.cost;
+      document.getElementById("rip-info").textContent =
+        "RIP: " + data.rip.route.join(" -> ") + " | Saltos: " + data.rip.jumps + " | Costo: " + data.rip.cost;	
+    }
+
+    // Topologia por defecto
+    fetch("/api/state")
+      .then(res => res.json())
+      .then(data => draw(data))    
+    // Cambiar de topologia
+    const form = document.getElementById("form-topology")
+    
+    form.addEventListener("submit", async function(event){
+	event.preventDefault(); // no recargar
+	
+	const payload = {
+		source: document.getElementById("source").value,
+		target: document.getElementById("target").value,
+		size: document.getElementById("size").value
+	};
+	
+	const res = await fetch("/api/set_topology", {
+		method: "POST",
+		headers: { "Content-Type" : "application/json"},
+		body: JSON.stringify(payload)
+	});
+	
+	const data = await res.json();
+
+	draw(data)
+	});
+
+  </script>
+</body>
+</html>

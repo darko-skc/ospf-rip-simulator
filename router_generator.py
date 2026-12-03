@@ -48,6 +48,8 @@ def routing_dijkstra(G, source, target):
     total_cost = nx.dijkstra_path_length(G, source=source, target=target)
     print(total_cost)
 
+    return {"route": best_route, "cost": total_cost}
+
 # Algoritmo Bellman-Ford
 def routing_bellman_ford(G, source, target):
 
@@ -57,6 +59,8 @@ def routing_bellman_ford(G, source, target):
     print(total_jumps)
     total_cost = nx.path_weight(G, best_route, weight="weight")
     print(total_cost)
+
+    return {"route": best_route, "cost": total_cost, "jumps": total_jumps}
 
 
 # Encriptacion de datos y validacion de Hash
@@ -89,7 +93,7 @@ def router_security(action, router_a, router_b, cost, signature=""):
     route_payload = f"{router_a}-{router_b}-{cost}".encode()
     real_signature = hmac.new(ROUTER_HMAC, route_payload, hashlib.sha256).hexdigest()
 
-    if action == "sing":
+    if action == "sign":
         return real_signature
     elif action == "validate":
         if real_signature == signature:
@@ -179,7 +183,7 @@ def main():
         router_b = input("Router B: ").strip().upper()
         new_cost = int(input("Nuevo costo: "))
 
-        signature = router_security("sing", router_a, router_b, new_cost)
+        signature = router_security("sign", router_a, router_b, new_cost)
         is_ok, msg = router_security("validate", router_a, router_b, new_cost, signature)
         print(msg)
 
@@ -189,4 +193,5 @@ def main():
     routing_dijkstra(G, source, target)
     routing_bellman_ford(G, source, target)
 
-main()
+if __name__ == "__main__":
+    main()
