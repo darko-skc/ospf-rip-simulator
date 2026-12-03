@@ -23,10 +23,10 @@ TOP_12 = {
 
 # Topologia por defecto
 state = {
-    "size": 12,
+    "size": 6,
     "source": "R0",
-    "target": "R11",
-    "G": mr.create_graph(mr.topology_12),
+    "target": "R5",
+    "G": mr.create_graph(mr.topology_6),
     "down_routers": set(),
 }
 
@@ -93,14 +93,36 @@ def set_topology():
 
     if size == 12:
         state["size"] = 12
-        state["source"] = request.json["source"]
-        state["target"] = request.json["target"]
+        state["source"] = request.json["source"].strip().upper()
+        state["target"] = request.json["target"].strip().upper()
         state["G"] = mr.create_graph(mr.topology_12)
     else:
         state["size"] = 6
-        state["source"] = request.json["source"]
-        state["target"] = request.json["target"]
+        state["source"] = request.json["source"].strip().upper()
+        state["target"] = request.json["target"].strip().upper()
         state["G"] = mr.create_graph(mr.topology_6)
+    return jsonify(build_network())
+
+@app.route("/api/saturate", methods=["POST"])
+def saturate():
+    G = state["G"]
+    node_a = request.json["node_a"].strip().upper()
+    node_b = request.json["node_b"].strip().upper()
+    new_cost = 50
+    
+    if G.has_edge(node_a,node_b):
+        G[node_a][node_b]['weight'] = new_cost
+    
+    return jsonify(build_network())
+
+@app.route("/api/down", methods=["POST"])
+def down():
+    G = state["G"]
+    router = request.json["router"].strip().upper() 
+    
+    if router in G:
+        G.remove_node(router)
+
     return jsonify(build_network())
 
 if __name__ == "__main__":

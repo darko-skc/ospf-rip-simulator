@@ -8,6 +8,7 @@
 <body>
   <h2>OSPF vs RIP</h2>
   
+  <!-- Cambio de topologia -->
   <form id="form-topology">
   	<label for="source">Source: </label>
   	<input type="text" id="source" name="source" placeholder="R0" required>
@@ -23,6 +24,28 @@
 
 	<input type="submit" value="Enviar topología">
   </form>
+  <hr>
+  
+  <!-- Saturar un enlace -->
+  <form id="form-saturate">
+	<label for="node_a">Source: </label>
+  	<input type="text" id="node_a" name="node_a" placeholder="R0" required>
+
+  	<label for="node_b">Target: </label>
+  	<input type="text" id="node_b" name="node_b" placeholder="R5" required>
+	
+	<input type="submit" value="Saturar enlace">
+  </form>
+  <hr>
+  
+  <!-- Dar de baja un router -->
+  <form id="form-router">
+	<label for="router">Router: </label>
+  	<input type="text" id="router" name="router" placeholder="R0" required>
+
+	<input type="submit" value="Apagar Router">
+  </form>
+  <hr>
 
   <!-- Cuadro de grafo -->
   <div id="graph" style="width: 900px; height: 500px; border: 1px solid black;"></div>
@@ -32,7 +55,8 @@
   <p id="rip-info"></p>
   
   <script>
-
+    
+    // Dibujar la topologia
     function draw(data){
       // Nodos y enlaces a Vis.js
       const container = document.getElementById("graph");
@@ -52,10 +76,11 @@
     fetch("/api/state")
       .then(res => res.json())
       .then(data => draw(data))    
-    // Cambiar de topologia
-    const form = document.getElementById("form-topology")
     
-    form.addEventListener("submit", async function(event){
+    // Cambiar de topologia
+    const form_topology = document.getElementById("form-topology")
+    
+    form_topology.addEventListener("submit", async function(event){
 	event.preventDefault(); // no recargar
 	
 	const payload = {
@@ -74,6 +99,49 @@
 
 	draw(data)
 	});
+
+    // Saturar enlace
+    const form_saturate = document.getElementById("form-saturate");
+
+    form_saturate.addEventListener("submit", async function(event){
+	event.preventDefault();
+	
+	const payload = {
+		node_a: document.getElementById("node_a").value,
+		node_b: document.getElementById("node_b").value,
+	}
+
+	const res = await fetch("/api/saturate", {
+		method: "POST",
+		headers: { "Content-Type" : "application/json" },
+		body: JSON.stringify(payload)
+	})
+	
+	const data = await res.json();
+
+	draw(data)
+    })
+
+    // Apargar router
+    const form_router = document.getElementById("form-router");
+
+    form_router.addEventListener("submit", async function(event){
+	event.preventDefault();
+	
+	const payload = {
+		router: document.getElementById("router").value,
+	}
+
+	const res = await fetch("/api/down", {
+		method: "POST",
+		headers: { "Content-Type" : "application/json" },
+		body: JSON.stringify(payload)
+	})
+
+	const data = await res.json();
+	
+	draw(data)
+    })
 
   </script>
 </body>
