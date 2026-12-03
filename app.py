@@ -58,9 +58,16 @@ def build_network():
     nodes = []
     for router in G.nodes():
         pos_x, pos_y = top_map[router]
+
+        if router in down:
+            color = "#ef4444"
+        else: 
+            color = "#3b82f6"
+
         nodes.append({
             "id": router,
             "label": router,
+            "color": color,
             "x": pos_x,
             "y": pos_y,
             })
@@ -121,7 +128,10 @@ def down():
     router = request.json["router"].strip().upper() 
     
     if router in G:
-        G.remove_node(router)
+        if router in state["down_routers"]:
+            state["down_routers"].remove(router)
+        else:
+            state["down_routers"].add(router)
 
     return jsonify(build_network())
 
