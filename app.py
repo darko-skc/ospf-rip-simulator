@@ -103,11 +103,13 @@ def set_topology():
         state["source"] = request.json["source"].strip().upper()
         state["target"] = request.json["target"].strip().upper()
         state["G"] = mr.create_graph(mr.topology_12)
+        state["down_routers"] = set()
     else:
         state["size"] = 6
         state["source"] = request.json["source"].strip().upper()
         state["target"] = request.json["target"].strip().upper()
         state["G"] = mr.create_graph(mr.topology_6)
+        state["down_routers"] = set()
     return jsonify(build_network())
 
 @app.route("/api/saturate", methods=["POST"])
@@ -134,6 +136,33 @@ def down():
             state["down_routers"].add(router)
 
     return jsonify(build_network())
+
+@app.route("/api/lsa", methods=["POST"])
+def lsa():    
+    G = state["G"]
+    router_1 = request.json["router_1"].strip().upper()
+    router_2 = request.json["router_2"].strip().upper()
+    new_cost = int(request.json["new_cost"])
+    fake_lsa_option = request.json["fake_lsa_option"]
+
+    if fake_lsa_option == "True":
+        sent_signature = mr.router_security("sign", router_1, router_2, new_cost)
+
+    elif fake_lsa_option == "False":
+        sent_signature = "Firma_falsa"
+    
+    is_ok, msg, real_signature = mr.router_security("validate", router_1, router_2, new_cost, sent_signature)
+    
+    if is_ok:
+        G.add_edge(router_1, router_2, weight=new_cost)
+
+    res = build_network()
+    res["real_signature"] = real_signature
+    res["sent_signature"] = sent_signature
+    res["msg"] = msg
+
+    return jsonify(res)
+
 
 if __name__ == "__main__":
     app.run(debug=True)

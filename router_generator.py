@@ -97,9 +97,9 @@ def router_security(action, router_a, router_b, cost, signature=""):
         return real_signature
     elif action == "validate":
         if real_signature == signature:
-            return True, "Firma válida. Ruta actualizada."
+            return True, "Firma válida. Ruta actualizada.", real_signature
         else:
-            return False, "Firma inválida. Ruta rechazada."
+            return False, "Firma inválida. Ruta rechazada.", real_signature
     
 def main():
     
@@ -174,7 +174,7 @@ def main():
         router_b = input("Router B: ").strip().upper()
         fake_cost = int(input("Costo: "))
         
-        msg = router_security("validate", router_a, router_b, fake_cost, "firma_falsa")
+        is_ok, msg, real_signature = router_security("validate", router_a, router_b, fake_cost, "firma_falsa")
         print(msg)
 
     elif fake_lsa_option == "N":
@@ -184,7 +184,7 @@ def main():
         new_cost = int(input("Nuevo costo: "))
 
         signature = router_security("sign", router_a, router_b, new_cost)
-        is_ok, msg = router_security("validate", router_a, router_b, new_cost, signature)
+        is_ok, msg, real_singature = router_security("validate", router_a, router_b, new_cost, signature)
         print(msg)
 
         if is_ok:
