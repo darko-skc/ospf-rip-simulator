@@ -85,9 +85,9 @@ def data_security(action, data):
 
         if signature_received == hash_signature:
             decrypted_data = FERNET_DATA.decrypt(encrypted_data).decode("utf-8")
-            return True, decrypted_data
+            return hash_signature , decrypted_data
         else:
-            return False, 'Firma inválida, mensaje alterado'
+            return hash_signature , 'Firma inválida, mensaje alterado'
 
 def router_security(action, router_a, router_b, cost, signature=""):
     route_payload = f"{router_a}-{router_b}-{cost}".encode()

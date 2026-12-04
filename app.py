@@ -163,6 +163,25 @@ def lsa():
 
     return jsonify(res)
 
+@app.route("/api/data", methods=["POST"])
+def data():
+    message = request.json["message"]
+    encrypted_option = request.json["encrypted_option"]
+
+    content = mr.data_security("encrypt",message)
+
+    if encrypted_option == "True":
+        content['encrypted_data'] += b'a'
+
+    sent_sign, decrypted_data = mr.data_security("validate",content)
+    
+    res = {}
+    res["encrypted_data"] = content['encrypted_data'].decode("utf-8")
+    res["real_sign"] = content['hash_signature']
+    res["sent_sign"] = sent_sign 
+    res["decrypted_data"] = decrypted_data
+
+    return jsonify(res)
 
 if __name__ == "__main__":
     app.run(debug=True)

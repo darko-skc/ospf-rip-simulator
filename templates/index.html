@@ -48,7 +48,7 @@
   <hr>
 
 
-  <!-- Dar de baja un router -->
+  <!-- Cambiar costo de enlaces -->
   <form id="form-lsa">
 	<label for="router_1">Router 1: </label>
   	<input type="text" id="router_1" name="router_1" placeholder="R0" required>
@@ -59,7 +59,7 @@
 	<label for="new_cost">Costo del enlace: </label>
   	<input type="number" id="new_cost" name="new_cost" placeholder="5" required>
 	
-	<label for="fake_lsa_option">Tipo de topología:</label>
+	<label for="fake_lsa_option">Tipo de LSA:</label>
 	<select id="fake_lsa_option" name="fake_lsa_option">
     		<option value="True">Mensaje real</option>
     		<option value="False">Mensaje falso</option>
@@ -75,6 +75,27 @@
   </div>
   <hr>
 
+  <!-- Integridad y seguridad de mensajes -->
+  <form id="form-data">
+	<label for="message">Mensaje a enviar: </label>
+  	<input type="text" id="message" name="message" placeholder="Hello World!" required>
+	
+	<label for="encrypted_option">Alterar la data:</label>
+	<select id="encrypted_option" name="encrypted_option">
+    		<option value="True">Sí</option>
+    		<option value="False">No</option>
+  	</select>
+
+	<input type="submit" value="Enviar">
+  </form>
+
+  <div id="msg-data">
+	<p id="real-sign">Firma real: </p>
+	<p id="sent-sign">Firma recibida: </p>
+	<p id="encrypted-data">Data encriptada: </p>
+	<p id="decrypted-data">Data desencriptada: </p>
+  </div>
+  <hr>
 
   <!-- Cuadro de grafo -->
   <div id="graph" style="width: 900px; height: 500px; border: 1px solid black;"></div>
@@ -199,6 +220,33 @@
         document.getElementById("sent-signature").textContent = "Firma recibida: " + data.sent_signature;
         document.getElementById("msg").textContent = "Resultado: " + data.msg;
     })
+	
+    
+    // Enviar data
+    const form_data = document.getElementById("form-data");
+
+    form_data.addEventListener("submit", async function(event){
+	event.preventDefault();
+	
+	const payload = {
+		message:  document.getElementById("message").value,
+		encrypted_option: document.getElementById("encrypted_option").value
+	}
+
+        const res = await fetch("/api/data", {
+		method: "POST",
+		headers:  { "Content-Type" : "application/json"},
+		body: JSON.stringify(payload)
+	})
+	
+	const data = await res.json();
+	
+	document.getElementById("real-sign").textContent = "Firma real: " + data.real_sign
+	document.getElementById("sent-sign").textContent = "Firma recibida: " + data.sent_sign
+	document.getElementById("encrypted-data").textContent = "Data encriptada real: " + data.encrypted_data
+	document.getElementById("decrypted-data").textContent = "Data desencriptada: " + data.decrypted_data    
+    })
+
 
   </script>
 </body>
