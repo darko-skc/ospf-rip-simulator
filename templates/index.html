@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <title>Simulador de Red</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
   <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
 </head>
 <body>
   <h2>OSPF vs RIP</h2>
   
   <!-- Cambio de topologia -->
+  <p name="function">Cambio de topología</p>
   <form id="form-topology">
   	<label for="source">Source: </label>
   	<input type="text" id="source" name="source" placeholder="R0" required>
@@ -27,6 +29,7 @@
   <hr>
   
   <!-- Saturar un enlace -->
+  <p name="function">Saturar un enlace</p>
   <form id="form-saturate">
 	<label for="node_a">Nodo A: </label>
   	<input type="text" id="node_a" name="node_a" placeholder="R0" required>
@@ -39,6 +42,7 @@
   <hr>
   
   <!-- Dar de baja un router -->
+  <p name="function">Dar de baja un router</p>
   <form id="form-router">
 	<label for="router">Router: </label>
   	<input type="text" id="router" name="router" placeholder="R0" required>
@@ -49,6 +53,7 @@
 
 
   <!-- Cambiar costo de enlaces -->
+  <p name="function">Cambiar costo de enlaces</p>
   <form id="form-lsa">
 	<label for="router_1">Router 1: </label>
   	<input type="text" id="router_1" name="router_1" placeholder="R0" required>
@@ -76,15 +81,16 @@
   <hr>
 
   <!-- Integridad y seguridad de mensajes -->
+  <p name="function">Integridad y seguridad de mensajes</p>
   <form id="form-data">
 	<label for="message">Mensaje a enviar: </label>
   	<input type="text" id="message" name="message" placeholder="Hello World!" required>
 	
 	<label for="encrypted_option">Alterar la data:</label>
 	<select id="encrypted_option" name="encrypted_option">
-    		<option value="True">Sí</option>
     		<option value="False">No</option>
-  	</select>
+		<option value="True">Sí</option>
+    	</select>
 
 	<input type="submit" value="Enviar">
   </form>

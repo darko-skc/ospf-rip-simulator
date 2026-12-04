@@ -1,0 +1,40 @@
+body { width: 440px; }
+
+form {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 10px;
+  align-items: center;
+}
+
+input, select { min-width: 0; }
+input[type="submit"] { grid-column: 2; justify-self: start; }
+
+#msg-lsa p, #msg-data p { overflow-wrap: anywhere; }
+
+/* Grafos */
+#graph {
+  position: fixed;
+  top: 8px;
+  left: 472px;
+  width: calc(100vw - 488px) !important;
+  height: calc(100vh - 130px) !important;
+}
+
+#ospf-info, #rip-info {
+  position: fixed;
+  left: 472px;
+  right: 8px;
+  height: 40px;
+  margin: 0;
+  overflow: auto;
+}
+
+#ospf-info { bottom: 56px; }
+#rip-info { bottom: 8px; }
+
+@media (max-width: 900px) {
+  body { width: auto; }
+  #graph, #ospf-info, #rip-info { position: static; height: auto; }
+  #graph { width: 100% !important; height: 420px !important; }
+}
