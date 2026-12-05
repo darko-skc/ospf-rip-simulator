@@ -18,7 +18,7 @@ Simulador web interactivo para visualizar topologías de red y comparar el compo
 
 1. **Clonar el repositorio:**
    ```bash
-   git clone [https://github.com/darko-skc/ospf-rip-simulator.git](https://github.com/darko-skc/ospf-rip-simulator.git)
+   git clone https://github.com/darko-skc/ospf-rip-simulator.git
    cd ospf-rip-simulator
    ```
 
@@ -54,5 +54,5 @@ Simulador web interactivo para visualizar topologías de red y comparar el compo
 
 2. Abre tu navegador e ingresa a:
    ```text
-   [http://127.0.0.1:5000](http://127.0.0.1:5000)
+   http://127.0.0.1:5000
    ```
