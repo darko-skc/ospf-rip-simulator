@@ -2,7 +2,7 @@ import time, hmac, hashlib
 import networkx as nx
 from cryptography.fernet import Fernet
 
-# Variables
+# Keys
 CIPHER_KEY = Fernet.generate_key()
 FERNET_DATA = Fernet(CIPHER_KEY)
 DATA_HMAC = b'Clave_para_mensajes_2026'
@@ -44,9 +44,7 @@ def create_graph(topology):
 def routing_dijkstra(G, source, target):
 
     best_route = nx.dijkstra_path(G, source=source, target=target)
-    print(best_route)
     total_cost = nx.dijkstra_path_length(G, source=source, target=target)
-    print(total_cost)
 
     return {"route": best_route, "cost": total_cost}
 
@@ -54,11 +52,8 @@ def routing_dijkstra(G, source, target):
 def routing_bellman_ford(G, source, target):
 
     best_route = nx.bellman_ford_path(G, source=source, target=target, weight=None)
-    print(best_route)
     total_jumps = nx.bellman_ford_path_length(G, source=source, target=target, weight=None)
-    print(total_jumps)
     total_cost = nx.path_weight(G, best_route, weight="weight")
-    print(total_cost)
 
     return {"route": best_route, "cost": total_cost, "jumps": total_jumps}
 
